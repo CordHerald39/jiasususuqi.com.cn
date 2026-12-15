@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>性能优化案例分析：静态站点首屏从 2.8s 降到 0.9s - 最萌的云加速器</title>
+    <meta name="description" content="以静态官网为样本，记录首屏 2.8 秒缩短到 0.9 秒的完整改造过程：资源体积、关键渲染路径、缓存策略与图片格式四项措施。">
+    <meta name="keywords" content="性能优化,首屏优化,CDN,缓存,加速实践">
+    <meta name="author" content="最萌的云加速器">
+    <meta name="robots" content="index,follow">
+    <link rel="canonical" href="https://jiasususuqi.com.cn/article/performance-case.html">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="最萌的云加速器">
+    <meta property="og:title" content="性能优化案例分析：静态站点首屏从 2.8s 降到 0.9s - 最萌的云加速器">
+    <meta property="og:description" content="以静态官网为样本，记录首屏 2.8 秒缩短到 0.9 秒的完整改造过程：资源体积、关键渲染路径、缓存策略与图片格式四项措施。">
+    <meta property="og:url" content="https://jiasususuqi.com.cn/article/performance-case.html">
+    <meta property="og:locale" content="zh_CN">
+    <meta name="twitter:card" content="summary">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/responsive.css">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Article",
+          "@id": "https://jiasususuqi.com.cn/article/performance-case.html#article",
+          "headline": "性能优化案例分析：静态站点首屏从 2.8s 降到 0.9s",
+          "description": "以静态官网为样本，记录首屏 2.8 秒缩短到 0.9 秒的完整改造过程：资源体积、关键渲染路径、缓存策略与图片格式四项措施。",
+          "inLanguage": "zh-CN",
+          "datePublished": "2024-11-28",
+          "dateModified": "2024-11-28",
+          "author": { "@type": "Organization", "name": "最萌的云加速器" },
+          "publisher": { "@id": "https://jiasususuqi.com.cn/#org" },
+          "mainEntityOfPage": "https://jiasususuqi.com.cn/article/performance-case.html"
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "首页", "item": "https://jiasususuqi.com.cn/" },
+            { "@type": "ListItem", "position": 2, "name": "性能优化案例分析：静态站点首屏从 2.8s 降到 0.9s", "item": "https://jiasususuqi.com.cn/article/performance-case.html" }
+          ]
+        }
+      ]
+    }
+    </script>
+</head>
+<body>
+    <header class="header">
+        <nav class="navbar">
+            <div class="container">
+                <div class="logo"><span class="rocket-icon">🚀</span><span class="brand-name">最萌的云加速器</span></div>
+                <ul class="nav-menu">
+                    <li><a href="../index.html#home">首页</a></li>
+                    <li><a href="../index.html#articles">文章</a></li>
+                    <li><a href="../index.html#about">关于</a></li>
+                    <li><a href="../index.html#contact">联系</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+    <main class="container" style="max-width:860px;margin:40px auto;padding:0 20px;">
+        <article>
+            <h1>性能优化案例分析：静态站点首屏从 2.8s 降到 0.9s</h1>
+            <p class="article-meta">2024-11-28 | 案例研究</p>
+            <h2>案例背景与测量口径</h2>            <p>样本是一个纯静态站点，首页 HTML 约 28KB，包含 1 张首图、2 段内联脚本和 1 个外部样式表。改造前在移动端 4G 模拟下首屏内容绘制（FCP）约为 2.8 秒，最大内容绘制（LCP）约为 3.4 秒。</p>
+            <p>测量使用同一台设备、同一网络环境、同一时间段完成，每组数据取 5 次中位数，避免把网络抖动算进改造收益。</p>            <h2>第一项：先把资源体积压下去</h2>            <p>首页样式表由两个文件合并为一个，去掉未使用的卡片样式后从 175KB 降到 42KB；首图从 380KB 的 PNG 转成 WebP，同时按容器宽度输出 1200px 宽的版本，体积降到 96KB。</p>
+            <p>仅这一项，LCP 就从 3.4 秒降到 2.1 秒，因为最大的绘制元素提前加载完毕。</p>            <h2>第二项：整理关键渲染路径</h2>            <p>把与首屏无关的脚本改为 defer，弹窗脚本改成用户交互后再加载；字体由外部字体服务改为系统字体栈，省掉一次跨域请求和一次字体闪烁。</p>
+            <p>首屏图片必须移除 loading="lazy"，并加上 fetchpriority="high"，否则浏览器会把它排到延迟加载队列的末尾。</p>            <h2>第三项：缓存与 CDN</h2>            <p>HTML 使用较短的缓存时间并开启协商缓存，带哈希后缀的静态资源使用一年期强缓存。CDN 回源改为就近节点，并对跨区域访问启用边缘缓存。</p>
+            <p>这一步对二次访问的收益最大：重复访问的 FCP 从 1.6 秒降到 0.6 秒。</p>            <h2>第四项：稳定性兜底</h2>            <p>所有图片补齐 width / height 属性，避免布局抖动带来的累计布局偏移；弹层改成 dialog 元素，避免在首屏被遮罩挡住导致 LCP 元素被判定为遮罩。</p>
+            <p>四项措施叠加后，移动端 FCP 为 0.9 秒，LCP 为 1.1 秒，CLS 保持在 0.01 以内。</p>            <h2>可复用的检查清单</h2>            <p>1) 首图去 lazy 并设置 fetchpriority；2) 图片全部带尺寸；3) 样式表合并并裁剪；4) 非关键脚本 defer；5) 静态资源长缓存 + 文件名哈希；6) 每次改造只动一项并记录中位数。</p>
+            <p style="margin-top:32px;"><a href="../index.html#articles">← 返回文章列表</a></p>
+        </article>
+    <section data-seo-expand="1" class="section"><div class="wrap"><h2 style="margin-top:32px">写作与更新原则</h2>
+<p>这里的每一篇都遵循同一套标准：先复现，再记录，最后给出判断边界。不做结论先行，也不把一次偶然的结果写成通用规律。</p><h3 style="margin-top:22px">每篇必有的四段</h3><div class="table-wrap"><table><thead><tr><th>部分</th><th>内容</th><th>作用</th></tr></thead><tbody><tr><td>环境</td><td>机位、运营商、客户端版本、时间窗</td><td>让读者判断结论是否适用于自己</td></tr><tr><td>过程</td><td>具体命令、菜单路径与输出</td><td>可被完整重跑一遍</td></tr><tr><td>数据</td><td>表格或曲线，注明取值方式</td><td>把主观感受换成可比较的量</td></tr><tr><td>边界</td><td>结论不适用的场景</td><td>避免过度外推</td></tr></tbody></table></div><h3 style="margin-top:22px">关于时效性</h3><p>客户端大版本更新、线路调整或上游策略变化，都会让旧结论失效。文中标注了测试时的版本与日期，读到与当前版本不一致的菜单名称时，以当前客户端为准，并优先参考更新日期更近的几篇。</p><p>如果你按文中步骤复现出的结果与结论不同，把环境信息发到工单，新的情况会被合并进对应文档。</p></div></section>
+</main>
+    <footer class="footer"><div class="container"><p>© 2026 最萌的云加速器 · 云计算加速平台</p></div></footer>
+</body>
+</html>

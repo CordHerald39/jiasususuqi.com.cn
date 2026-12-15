@@ -1,0 +1,223 @@
+/* 响应式设计 - 加速器主题 */
+
+@media (max-width: 768px) {
+    .nav-menu {
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .hero h1 {
+        font-size: 32px;
+    }
+
+    .hero p {
+        font-size: 16px;
+    }
+
+    .features-grid,
+    .articles-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .contact-info {
+        grid-template-columns: 1fr;
+    }
+
+    .footer-content {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .navbar .container {
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .nav-menu {
+        flex-direction: column;
+        gap: 10px;
+        width: 100%;
+    }
+
+    .nav-menu a {
+        display: block;
+        padding: 10px;
+        text-align: center;
+    }
+
+    .hero {
+        min-height: 300px;
+        padding: 50px 20px;
+    }
+
+    .hero h1 {
+        font-size: 24px;
+    }
+
+    .hero p {
+        font-size: 14px;
+    }
+
+    .cta-button {
+        padding: 12px 30px;
+        font-size: 14px;
+    }
+
+    .features h2,
+    .articles h2,
+    .news h2,
+    .about h2,
+    .contact h2 {
+        font-size: 24px;
+    }
+
+    .articles-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .article-image {
+        font-size: 40px;
+        min-height: 100px;
+    }
+
+    .news-list {
+        max-width: 100%;
+    }
+
+    .contact-info {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .footer-content {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .footer-section h4 {
+        font-size: 14px;
+    }
+
+    .popup-content {
+        padding: 20px;
+    }
+
+    .lightning {
+        font-size: 60px;
+    }
+}
+
+@media (max-width: 360px) {
+    body {
+        font-size: 13px;
+    }
+
+    .hero h1 {
+        font-size: 20px;
+    }
+
+    .cta-button {
+        padding: 10px 20px;
+        font-size: 12px;
+    }
+
+    .nav-menu {
+        flex-direction: column;
+    }
+}
+
+@media print {
+    .header,
+    .footer,
+    .ad-section,
+    .cta-button,
+    .popup-close {
+        display: none;
+    }
+
+    body {
+        background-color: white;
+    }
+
+    .articles-grid,
+    .contact-info,
+    .footer-content {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-color-scheme: dark) {
+    body {
+        background-color: #1a1a1a;
+        color: #e0e0e0;
+    }
+
+    .feature-card,
+    .article-card,
+    .contact-item,
+    .popup-content,
+    .news-item {
+        background-color: #2a2a2a;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+        color: #e0e0e0;
+    }
+
+    .article-card h3,
+    .contact-label {
+        color: #FF8E53;
+    }
+
+    .news-date {
+        background-color: #FF6B6B;
+    }
+}
+
+@media (prefers-contrast: more) {
+    .article-card:hover {
+        outline: 3px solid #FF6B6B;
+    }
+
+    .cta-button {
+        outline: 2px solid #333;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    html {
+        scroll-behavior: auto;
+    }
+}
+
+@media (-webkit-min-device-pixel-ratio: 2),
+       (min-resolution: 192dpi) {
+    .header,
+    .hero,
+    .features,
+    .articles,
+    .news,
+    .about,
+    .contact {
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+    .hero {
+        min-height: 300px;
+        padding: 30px 20px;
+    }
+
+    .nav-menu {
+        gap: 20px;
+    }
+}

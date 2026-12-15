@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能加速解决方案：按流量特征自动选路 - 最萌的云加速器</title>
+    <meta name="description" content="按流量特征自动选路的实现思路：先分类流量，再测量候选线路，最后用规则和故障切换把结果固定下来，附可观测指标与落地顺序。本页汇总相关要点、操作步骤与常见问题，方便快速查阅。">
+    <meta name="keywords" content="智能加速,自动选路,分流规则,延迟探测,解决方案">
+    <meta name="author" content="最萌的云加速器">
+    <meta name="robots" content="index,follow">
+    <link rel="canonical" href="https://jiasususuqi.com.cn/article/smart-acceleration.html">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="最萌的云加速器">
+    <meta property="og:title" content="智能加速解决方案：按流量特征自动选路 - 最萌的云加速器">
+    <meta property="og:description" content="按流量特征自动选路的实现思路：先分类流量，再测量候选线路，最后用规则和故障切换把结果固定下来，附可观测指标与落地顺序。">
+    <meta property="og:url" content="https://jiasususuqi.com.cn/article/smart-acceleration.html">
+    <meta property="og:locale" content="zh_CN">
+    <meta name="twitter:card" content="summary">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/responsive.css">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Article",
+          "@id": "https://jiasususuqi.com.cn/article/smart-acceleration.html#article",
+          "headline": "智能加速解决方案：按流量特征自动选路",
+          "description": "按流量特征自动选路的实现思路：先分类流量，再测量候选线路，最后用规则和故障切换把结果固定下来，附可观测指标与落地顺序。",
+          "inLanguage": "zh-CN",
+          "datePublished": "2024-11-22",
+          "dateModified": "2024-11-22",
+          "author": { "@type": "Organization", "name": "最萌的云加速器" },
+          "publisher": { "@id": "https://jiasususuqi.com.cn/#org" },
+          "mainEntityOfPage": "https://jiasususuqi.com.cn/article/smart-acceleration.html"
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "首页", "item": "https://jiasususuqi.com.cn/" },
+            { "@type": "ListItem", "position": 2, "name": "智能加速解决方案：按流量特征自动选路", "item": "https://jiasususuqi.com.cn/article/smart-acceleration.html" }
+          ]
+        }
+      ]
+    }
+    </script>
+</head>
+<body>
+    <header class="header">
+        <nav class="navbar">
+            <div class="container">
+                <div class="logo"><span class="rocket-icon">🚀</span><span class="brand-name">最萌的云加速器</span></div>
+                <ul class="nav-menu">
+                    <li><a href="../index.html#home">首页</a></li>
+                    <li><a href="../index.html#articles">文章</a></li>
+                    <li><a href="../index.html#about">关于</a></li>
+                    <li><a href="../index.html#contact">联系</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+    <main class="container" style="max-width:860px;margin:40px auto;padding:0 20px;">
+        <article>
+            <h1>智能加速解决方案：按流量特征自动选路</h1>
+            <p class="article-meta">2024-11-22 | 解决方案</p>
+            <h2>思路：先分类，再测速，最后固化</h2>            <p>所谓智能加速，本质是把“人工挑选线路”这件事变成可重复的三步：按流量特征分类、对候选线路打分、用规则把结果固定下来并支持回退。缺少任何一步，效果都无法稳定复现。</p>            <h2>第一步：流量分类</h2>            <p>按用途把流量分成三组：时延敏感的实时交互（会议、游戏）、带宽敏感的下载与视频、以及普通网页访问。三组的评价指标完全不同，用同一套选路逻辑只会顾此失彼。</p>
+            <p>分类的依据优先使用域名与端口规则，其次才是进程名；规则越简单，维护成本越低。</p>            <h2>第二步：线路打分</h2>            <p>实时交互看 RTT 与抖动，下载与视频看带宽与丢包，网页访问看首字节时间。分数按 5 分钟窗口滚动统计，避免单次抖动触发全量切换。</p>
+            <p>打分必须在同一时间窗内完成，否则不同线路的数据不可比较。</p>            <h2>第三步：规则固化与故障回退</h2>            <p>把打分结果写成规则文件，并设置两级回退：单线路连续 3 次探测失败时切到同区域备用线路；同区域全部失败时退回默认线路并记录事件。</p>
+            <p>回退阈值不要设得过低，否则会在晚高峰频繁切换，反而增加连接重建成本。</p>            <h2>可观测指标</h2>            <p>至少记录四项：切换次数、切换原因、切换后 60 秒的成功率、以及每个区域的平均 RTT。四项指标能区分“线路变差”和“规则写错”两类问题。</p>            <h2>落地顺序</h2>            <p>先做分类规则，再做探测与打分，最后才接自动切换；每一步都用固定样本验证，确认收益后再进入下一步。</p>
+            <p style="margin-top:32px;"><a href="../index.html#articles">← 返回文章列表</a></p>
+        </article>
+    <section data-seo-expand="1" class="section"><div class="wrap"><h2 style="margin-top:32px">写作与更新原则</h2>
+<p>这里的每一篇都遵循同一套标准：先复现，再记录，最后给出判断边界。不做结论先行，也不把一次偶然的结果写成通用规律。</p><h3 style="margin-top:22px">每篇必有的四段</h3><div class="table-wrap"><table><thead><tr><th>部分</th><th>内容</th><th>作用</th></tr></thead><tbody><tr><td>环境</td><td>机位、运营商、客户端版本、时间窗</td><td>让读者判断结论是否适用于自己</td></tr><tr><td>过程</td><td>具体命令、菜单路径与输出</td><td>可被完整重跑一遍</td></tr><tr><td>数据</td><td>表格或曲线，注明取值方式</td><td>把主观感受换成可比较的量</td></tr><tr><td>边界</td><td>结论不适用的场景</td><td>避免过度外推</td></tr></tbody></table></div><h3 style="margin-top:22px">关于时效性</h3><p>客户端大版本更新、线路调整或上游策略变化，都会让旧结论失效。文中标注了测试时的版本与日期，读到与当前版本不一致的菜单名称时，以当前客户端为准，并优先参考更新日期更近的几篇。</p><p>如果你按文中步骤复现出的结果与结论不同，把环境信息发到工单，新的情况会被合并进对应文档。</p></div></section>
+</main>
+    <footer class="footer"><div class="container"><p>© 2026 最萌的云加速器 · 云计算加速平台</p></div></footer>
+</body>
+</html>

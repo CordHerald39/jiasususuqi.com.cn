@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CDN 加速最佳实践：缓存策略、回源与刷新 - 最萌的云加速器</title>
+    <meta name="description" content="CDN 落地的三条主线：缓存键与 TTL 设计、回源保护、缓存刷新与预热；附常见缓存命中率偏低的排查顺序。本页汇总相关要点、操作步骤与常见问题，方便快速查阅。">
+    <meta name="keywords" content="CDN,缓存策略,回源,缓存刷新">
+    <meta name="author" content="最萌的云加速器">
+    <meta name="robots" content="index,follow">
+    <link rel="canonical" href="https://jiasususuqi.com.cn/article/cdn-guide.html">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="最萌的云加速器">
+    <meta property="og:title" content="CDN 加速最佳实践：缓存策略、回源与刷新 - 最萌的云加速器">
+    <meta property="og:description" content="CDN 落地的三条主线：缓存键与 TTL 设计、回源保护、缓存刷新与预热；附常见缓存命中率偏低的排查顺序。">
+    <meta property="og:url" content="https://jiasususuqi.com.cn/article/cdn-guide.html">
+    <meta property="og:locale" content="zh_CN">
+    <meta name="twitter:card" content="summary">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/responsive.css">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Article",
+          "@id": "https://jiasususuqi.com.cn/article/cdn-guide.html#article",
+          "headline": "CDN 加速最佳实践：缓存策略、回源与刷新",
+          "description": "CDN 落地的三条主线：缓存键与 TTL 设计、回源保护、缓存刷新与预热；附常见缓存命中率偏低的排查顺序。",
+          "inLanguage": "zh-CN",
+          "datePublished": "2024-12-03",
+          "dateModified": "2024-12-03",
+          "author": { "@type": "Organization", "name": "最萌的云加速器" },
+          "publisher": { "@id": "https://jiasususuqi.com.cn/#org" },
+          "mainEntityOfPage": "https://jiasususuqi.com.cn/article/cdn-guide.html"
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "首页", "item": "https://jiasususuqi.com.cn/" },
+            { "@type": "ListItem", "position": 2, "name": "CDN 加速最佳实践：缓存策略、回源与刷新", "item": "https://jiasususuqi.com.cn/article/cdn-guide.html" }
+          ]
+        }
+      ]
+    }
+    </script>
+</head>
+<body>
+    <header class="header">
+        <nav class="navbar">
+            <div class="container">
+                <div class="logo"><span class="rocket-icon">🚀</span><span class="brand-name">最萌的云加速器</span></div>
+                <ul class="nav-menu">
+                    <li><a href="../index.html#home">首页</a></li>
+                    <li><a href="../index.html#articles">文章</a></li>
+                    <li><a href="../index.html#about">关于</a></li>
+                    <li><a href="../index.html#contact">联系</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+    <main class="container" style="max-width:860px;margin:40px auto;padding:0 20px;">
+        <article>
+            <h1>CDN 加速最佳实践：缓存策略、回源与刷新</h1>
+            <p class="article-meta">2024-12-03 | 技术教程</p>
+            <h2>缓存键与 TTL</h2>            <p>缓存键决定什么算“同一份资源”。默认键包含查询串时，带随机参数的请求会造成大量穿透；应显式声明需要参与缓存的参数。</p>
+            <p>TTL 按资源类型分级：带哈希的静态资源可设一年并开启 immutable，HTML 设较短并配合协商缓存。</p>            <h2>回源保护</h2>            <p>设置回源超时、并发上限与合并回源，避免缓存失效瞬间把全部请求打到源站。回源链路也应有独立带宽上限。</p>            <h2>刷新与预热</h2>            <p>发布后按目录刷新而非全站刷新，热门资源同步预热，避免首批用户承担回源延迟。</p>            <h2>命中率排查顺序</h2>            <p>先看缓存键是否包含随机参数，再看 TTL 是否过短，最后看回源是否被响应头禁止缓存。</p>            <h2>可观测指标</h2>            <p>至少监控缓存命中率、回源率、边缘首字节时间与 5xx 比例，四项能覆盖绝大多数 CDN 问题。</p>
+            <p style="margin-top:32px;"><a href="../index.html#articles">← 返回文章列表</a></p>
+        </article>
+    <section data-seo-expand="1" class="section"><div class="wrap"><h2 style="margin-top:32px">写作与更新原则</h2>
+<p>这里的每一篇都遵循同一套标准：先复现，再记录，最后给出判断边界。不做结论先行，也不把一次偶然的结果写成通用规律。</p><h3 style="margin-top:22px">每篇必有的四段</h3><div class="table-wrap"><table><thead><tr><th>部分</th><th>内容</th><th>作用</th></tr></thead><tbody><tr><td>环境</td><td>机位、运营商、客户端版本、时间窗</td><td>让读者判断结论是否适用于自己</td></tr><tr><td>过程</td><td>具体命令、菜单路径与输出</td><td>可被完整重跑一遍</td></tr><tr><td>数据</td><td>表格或曲线，注明取值方式</td><td>把主观感受换成可比较的量</td></tr><tr><td>边界</td><td>结论不适用的场景</td><td>避免过度外推</td></tr></tbody></table></div><h3 style="margin-top:22px">关于时效性</h3><p>客户端大版本更新、线路调整或上游策略变化，都会让旧结论失效。文中标注了测试时的版本与日期，读到与当前版本不一致的菜单名称时，以当前客户端为准，并优先参考更新日期更近的几篇。</p><p>如果你按文中步骤复现出的结果与结论不同，把环境信息发到工单，新的情况会被合并进对应文档。</p></div></section>
+<section data-seo-expand="1" class="section"><div class="wrap"><h2 style="margin-top:32px">读这篇时要注意的三件事</h2>
+<h3 style="margin-top:22px">一、版本时效</h3><p>文中的菜单名称与命令输出对应写作时的客户端版本。客户端大版本更新后界面可能变化，遇到不一致处，以你当前安装版本的界面为准。</p><h3 style="margin-top:22px">二、环境差异</h3><p>延迟与吞吐结论绑定测试机位与运营商。换城市、换运营商都会带来系统性偏移，因此文中的数字用于比较趋势，不用于承诺具体体验。</p><h3 style="margin-top:22px">三、验证优先</h3><div class="table-wrap"><table><thead><tr><th>文中结论</th><th>如何自证</th></tr></thead><tbody><tr><td>某设置能降低首包时间</td><td>改前改后各测 5 次取中位数</td></tr><tr><td>某模式能减少绕路</td><td>分别访问国内与境外站点对比</td></tr><tr><td>某规则能避免误判</td><td>构造边界域名验证命中情况</td></tr></tbody></table></div><p>按文中步骤复现不出相同结果时，先核对环境差异，再通过联系方式反馈，便于修订文档。</p></div></section>
+</main>
+    <footer class="footer"><div class="container"><p>© 2026 最萌的云加速器 · 云计算加速平台</p></div></footer>
+</body>
+</html>
